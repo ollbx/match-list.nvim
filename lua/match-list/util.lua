@@ -137,15 +137,13 @@ function M.open_file(path)
 		end
 	end
 
-	-- Create a buffer if none was found.
-	--
-	-- Note: `bufadd` should also check if a buffer with the name exists, so we
-	-- have an additional safeguard.
-	local buf = vim.fn.bufadd(canon_path)
+	-- Use :edit to open the buffer.
+	vim.api.nvim_cmd({
+		cmd = 'edit',
+		args = { canon_path },
+		magic = { file = false, bar = false },
+	}, {})
 
-	-- This will do some additional work (hooks etc) like ':edit'.
-	vim.api.nvim_buf_call(buf, vim.cmd.edit)
-	vim.api.nvim_set_current_buf(buf)
 	return true
 end
 
