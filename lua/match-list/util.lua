@@ -99,4 +99,48 @@ function M.time_ms(fun)
 	return diff / 1000000
 end
 
+---Produces a canonicalized path suitable for path comparisons.
+---@param path string The path to canonicalize.
+function M.canonicalize(path)
+	return vim.fs.normalize(vim.fs.abspath(path))
+end
+
+local is_win32 = vim.fn.has('win32') == 1
+
+---Produces a lower-case path iff the file-system is case insensitive.
+---@param path string The path to lower.
+function M.lower_path(path)
+	if is_win32 then
+		return path:lower()
+	else
+		return path
+	end
+end
+
+---Tries to open the provided file.
+---@param path string The path to open.
+---@return boolean success true if successful.
+function M.open_file(path)
+	-- Return if the file is inaccessible.
+	if vim.fn.filereadable(path) ~= 1 then
+		return false
+	end
+
+	local canon_path = M.canonicalize(path)
+	local needle_path = M.lower_path(canon_path)
+
+	-- Search for a matching buffer to activate.
+	for _, b in ipairs(vim.fn.getbufinfo()) do
+		if b.name ~= '' and needle_path == M.lower_path(M.canonicalize(b.name)) then
+			vim.api.nvim_set_current_buf(b.bufnr)
+			return true
+		end
+	end
+
+	-- Create a buffer if none was found.
+	local buf = vim.fn.bufadd(canon_path)
+	vim.api.nvim_buf_call(buf, vim.cmd.edit)
+	return true
+end
+
 return M

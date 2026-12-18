@@ -528,15 +528,9 @@ function Tracker:goto_match(match, config)
 			})
 		end,
 		file_load = function(file_match)
-			local file = file_match.data["file"]
-
-			if vim.fn.filereadable(file) == 1 then
-				local ok = pcall(vim.cmd, "silent buffer " .. vim.fn.fnameescape(file))
-				if not ok then
-					vim.cmd("silent edit " .. vim.fn.fnameescape(file))
-				end
-				return true
-			end
+			local util = require("match-list.util")
+			local path = file_match.data["file"]
+			return util.open_file(path)
 		end,
 		match_window = 0,
 		match_open = function()
